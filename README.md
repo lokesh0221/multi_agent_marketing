@@ -47,14 +47,14 @@ marketing-multi-agent-system/
 
 ### 1. Installation
 
-```bash
+   ```bash
 # Clone the repository
 git clone <repository-url>
 cd marketing-multi-agent-system
 
 # Install dependencies
-pip install -r requirements.txt
-```
+   pip install -r requirements.txt
+   ```
 
 ### 2. Start the System
 
@@ -150,7 +150,7 @@ python tests/test_api_client.py
 
 ## 📖 Examples
 
-```bash
+   ```bash
 # Run the system demonstration
 python examples/demo.py
 ```

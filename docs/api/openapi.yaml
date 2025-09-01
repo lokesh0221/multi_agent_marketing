@@ -1,0 +1,946 @@
+openapi: 3.0.3
+info:
+  title: Marketing Multi-Agent System API
+  description: |
+    Comprehensive REST API and WebSocket interface for the Marketing Multi-Agent System.
+    
+    This API provides endpoints for:
+    - Lead management and processing through AI agents
+    - Campaign optimization and performance management
+    - Memory system operations and knowledge graph queries
+    - Real-time agent status and system analytics
+    - WebSocket-based real-time updates
+    
+    ## Features
+    - **37 AI Agents**: 10 Lead Triage, 20 Engagement, 7 Campaign Optimizer agents
+    - **AI Memory System**: Multi-layered memory with knowledge graph
+    - **Real-time Processing**: WebSocket support for live updates
+    - **MCP Integration**: Model Context Protocol for secure communication
+    - **Production Ready**: Comprehensive error handling and monitoring
+    
+    ## Authentication
+    The API uses JWT-based authentication (configured but not enforced in demo mode).
+    
+    ## Rate Limiting
+    API requests are rate-limited to ensure system stability.
+    
+    ## Demo Mode
+    The system runs in demo mode with mock responses for MCP communication.
+  version: 1.0.0
+  contact:
+    name: Marketing Multi-Agent System Team
+    email: support@marketing-agents.com
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+
+servers:
+  - url: http://localhost:8000
+    description: Development server
+  - url: https://api.marketing-agents.com
+    description: Production server
+
+tags:
+  - name: Health
+    description: System health and status endpoints
+  - name: Leads
+    description: Lead management and processing
+  - name: Campaigns
+    description: Campaign optimization and management
+  - name: Memory
+    description: AI memory system operations
+  - name: Analytics
+    description: System analytics and agent status
+  - name: System
+    description: System management and administration
+  - name: MCP
+    description: Model Context Protocol endpoints
+  - name: WebSocket
+    description: Real-time WebSocket communication
+
+paths:
+  /:
+    get:
+      tags:
+        - Health
+      summary: Root endpoint
+      description: Returns basic system information and status
+      responses:
+        '200':
+          description: System information
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Marketing Multi-Agent System API"
+                  version:
+                    type: string
+                    example: "1.0.0"
+                  status:
+                    type: string
+                    example: "running"
+                  timestamp:
+                    type: string
+                    format: date-time
+                    example: "2025-09-01T10:30:00.000Z"
+
+  /health:
+    get:
+      tags:
+        - Health
+      summary: Health check
+      description: Returns system health status and component status
+      responses:
+        '200':
+          description: System health information
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    enum: [healthy, degraded, unhealthy]
+                    example: "healthy"
+                  components:
+                    type: object
+                    properties:
+                      memory_system:
+                        type: string
+                        enum: [ok, error]
+                        example: "ok"
+                      agent_orchestrator:
+                        type: string
+                        enum: [ok, error]
+                        example: "ok"
+                      mcp_server:
+                        type: string
+                        enum: [ok, error]
+                        example: "ok"
+                  timestamp:
+                    type: string
+                    format: date-time
+                    example: "2025-09-01T10:30:00.000Z"
+
+  /status:
+    get:
+      tags:
+        - Health
+      summary: System status
+      description: Returns detailed system status and analytics
+      responses:
+        '200':
+          description: Detailed system status
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: "operational"
+                  agents:
+                    type: object
+                    properties:
+                      lead_triage:
+                        type: integer
+                        example: 10
+                      engagement:
+                        type: integer
+                        example: 20
+                      optimizer:
+                        type: integer
+                        example: 7
+                  health:
+                    type: object
+                    properties:
+                      overall:
+                        type: string
+                        example: "healthy"
+                      memory_usage:
+                        type: number
+                        example: 0.65
+                      cpu_usage:
+                        type: number
+                        example: 0.45
+                  performance:
+                    type: object
+                    properties:
+                      response_time_avg:
+                        type: number
+                        example: 125.5
+                      requests_per_second:
+                        type: number
+                        example: 150.0
+                  timestamp:
+                    type: string
+                    format: date-time
+                    example: "2025-09-01T10:30:00.000Z"
+
+  /leads/process:
+    post:
+      tags:
+        - Leads
+      summary: Process new lead
+      description: Process a new lead through the agent pipeline
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - lead_id
+                - company_size
+                - industry
+                - persona
+                - region
+                - preferred_channel
+                - email
+              properties:
+                lead_id:
+                  type: string
+                  description: Unique identifier for the lead
+                  example: "LEAD-001"
+                company_size:
+                  type: string
+                  enum: [Startup, SMB, Enterprise]
+                  description: Size of the company
+                  example: "Enterprise"
+                industry:
+                  type: string
+                  description: Industry sector
+                  example: "Technology"
+                persona:
+                  type: string
+                  description: Decision maker persona
+                  example: "Decision Maker"
+                region:
+                  type: string
+                  description: Geographic region
+                  example: "North America"
+                preferred_channel:
+                  type: string
+                  enum: [email, phone, sms, chat]
+                  description: Preferred communication channel
+                  example: "email"
+                email:
+                  type: string
+                  format: email
+                  description: Lead email address
+                  example: "lead@example.com"
+                phone:
+                  type: string
+                  description: Lead phone number
+                  example: "+1-555-0123"
+                source:
+                  type: string
+                  description: Lead source
+                  example: "website"
+                campaign_id:
+                  type: string
+                  description: Associated campaign ID
+                  example: "CAMP-001"
+      responses:
+        '200':
+          description: Lead processed successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  lead_id:
+                    type: string
+                    example: "LEAD-001"
+                  result:
+                    type: object
+                    properties:
+                      agent_id:
+                        type: string
+                        example: "LT-001"
+                      score:
+                        type: integer
+                        minimum: 0
+                        maximum: 100
+                        example: 85
+                      category:
+                        type: string
+                        example: "High Value"
+                      next_action:
+                        type: string
+                        example: "engage"
+                  timestamp:
+                    type: string
+                    format: date-time
+                    example: "2025-09-01T10:30:00.000Z"
+        '400':
+          description: Invalid request data
+        '500':
+          description: Internal server error
+
+  /leads/{lead_id}/interactions:
+    post:
+      tags:
+        - Leads
+      summary: Handle lead interaction
+      description: Handle an interaction with a specific lead
+      parameters:
+        - name: lead_id
+          in: path
+          required: true
+          schema:
+            type: string
+          description: Lead identifier
+          example: "LEAD-001"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - interaction_type
+                - channel
+                - content
+              properties:
+                interaction_type:
+                  type: string
+                  enum: [email_open, email_click, phone_call, sms_reply, chat_message]
+                  description: Type of interaction
+                  example: "email_open"
+                channel:
+                  type: string
+                  enum: [email, phone, sms, chat, web]
+                  description: Communication channel
+                  example: "email"
+                content:
+                  type: string
+                  description: Interaction content or description
+                  example: "Welcome email opened"
+                metadata:
+                  type: object
+                  description: Additional interaction metadata
+                  example:
+                    email_subject: "Welcome"
+                    open_time: "2 minutes"
+      responses:
+        '200':
+          description: Interaction handled successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  interaction_id:
+                    type: string
+                    example: "INT-1234567890"
+                  result:
+                    type: object
+                    properties:
+                      agent_id:
+                        type: string
+                        example: "EN-001"
+                      action_taken:
+                        type: string
+                        example: "follow_up_scheduled"
+                      next_steps:
+                        type: array
+                        items:
+                          type: string
+                        example: ["Send follow-up email", "Schedule call"]
+                  timestamp:
+                    type: string
+                    format: date-time
+                    example: "2025-09-01T10:30:00.000Z"
+
+  /campaigns/optimize:
+    post:
+      tags:
+        - Campaigns
+      summary: Optimize campaign
+      description: Optimize campaign performance using AI agents
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - campaign_id
+                - name
+                - budget
+                - target_audience
+              properties:
+                campaign_id:
+                  type: string
+                  description: Campaign identifier
+                  example: "CAMP-001"
+                name:
+                  type: string
+                  description: Campaign name
+                  example: "Q4 Enterprise Campaign"
+                budget:
+                  type: number
+                  minimum: 0
+                  description: Campaign budget
+                  example: 10000.0
+                target_audience:
+                  type: object
+                  description: Target audience parameters
+                  example:
+                    industry: "Technology"
+                    size: "Enterprise"
+                    region: "North America"
+                optimization_type:
+                  type: string
+                  enum: [general, budget, targeting, creative]
+                  default: "general"
+                  description: Type of optimization to perform
+                  example: "general"
+      responses:
+        '200':
+          description: Campaign optimized successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  campaign_id:
+                    type: string
+                    example: "CAMP-001"
+                  result:
+                    type: object
+                    properties:
+                      agent_id:
+                        type: string
+                        example: "OP-001"
+                      recommendations:
+                        type: array
+                        items:
+                          type: string
+                        example:
+                          - "Increase budget allocation to high-performing segments"
+                          - "Adjust targeting parameters for better engagement"
+                          - "Optimize ad creative based on performance data"
+                      expected_improvement:
+                        type: number
+                        minimum: 0
+                        maximum: 1
+                        example: 0.15
+                  timestamp:
+                    type: string
+                    format: date-time
+                    example: "2025-09-01T10:30:00.000Z"
+
+  /campaigns/{campaign_id}/ab-test:
+    post:
+      tags:
+        - Campaigns
+      summary: Create A/B test
+      description: Create an A/B test for a campaign
+      parameters:
+        - name: campaign_id
+          in: path
+          required: true
+          schema:
+            type: string
+          description: Campaign identifier
+          example: "CAMP-001"
+        - name: test_type
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [creative_test, targeting_test, budget_test]
+            default: "creative_test"
+          description: Type of A/B test
+          example: "creative_test"
+      responses:
+        '200':
+          description: A/B test created successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  campaign_id:
+                    type: string
+                    example: "CAMP-001"
+                  test_type:
+                    type: string
+                    example: "creative_test"
+                  result:
+                    type: object
+                    properties:
+                      test_id:
+                        type: string
+                        example: "ABT-001"
+                      variants:
+                        type: array
+                        items:
+                          type: object
+                        example:
+                          - variant_id: "A"
+                            description: "Original creative"
+                          - variant_id: "B"
+                            description: "New creative"
+                      duration_days:
+                        type: integer
+                        example: 14
+                  timestamp:
+                    type: string
+                    format: date-time
+                    example: "2025-09-01T10:30:00.000Z"
+
+  /memory/short-term:
+    post:
+      tags:
+        - Memory
+      summary: Store short-term memory
+      description: Store short-term memory for conversation context
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - conversation_id
+                - lead_id
+                - last_utterance_summary
+                - active_intent
+                - slots_json
+              properties:
+                conversation_id:
+                  type: string
+                  description: Conversation identifier
+                  example: "CONV-001"
+                lead_id:
+                  type: string
+                  description: Lead identifier
+                  example: "LEAD-001"
+                last_utterance_summary:
+                  type: string
+                  description: Summary of the last utterance
+                  example: "Lead interested in product demo"
+                active_intent:
+                  type: string
+                  description: Current active intent
+                  example: "demo_request"
+                slots_json:
+                  type: object
+                  description: Filled slots for the conversation
+                  example:
+                    company_size: "Enterprise"
+                    industry: "Technology"
+                    preferred_channel: "email"
+      responses:
+        '200':
+          description: Memory stored successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  conversation_id:
+                    type: string
+                    example: "CONV-001"
+                  stored:
+                    type: boolean
+                    example: true
+                  timestamp:
+                    type: string
+                    format: date-time
+                    example: "2025-09-01T10:30:00.000Z"
+
+  /memory/short-term/{conversation_id}:
+    get:
+      tags:
+        - Memory
+      summary: Retrieve short-term memory
+      description: Retrieve short-term memory for a conversation
+      parameters:
+        - name: conversation_id
+          in: path
+          required: true
+          schema:
+            type: string
+          description: Conversation identifier
+          example: "CONV-001"
+      responses:
+        '200':
+          description: Memory retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  memory:
+                    type: object
+                    properties:
+                      conversation_id:
+                        type: string
+                        example: "CONV-001"
+                      lead_id:
+                        type: string
+                        example: "LEAD-001"
+                      last_utterance_summary:
+                        type: string
+                        example: "Lead interested in product demo"
+                      active_intent:
+                        type: string
+                        example: "demo_request"
+                      slots_json:
+                        type: object
+                        example:
+                          company_size: "Enterprise"
+                          industry: "Technology"
+                          preferred_channel: "email"
+                      expires_at:
+                        type: string
+                        format: date-time
+                        example: "2025-09-01T11:30:00.000Z"
+                  timestamp:
+                    type: string
+                    format: date-time
+                    example: "2025-09-01T10:30:00.000Z"
+        '404':
+          description: Memory not found
+
+  /memory/knowledge-graph:
+    post:
+      tags:
+        - Memory
+      summary: Add knowledge triple
+      description: Add a triple to the knowledge graph
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - subject
+                - predicate
+                - object
+              properties:
+                subject:
+                  type: string
+                  description: Subject of the triple
+                  example: "Enterprise"
+                predicate:
+                  type: string
+                  description: Predicate/relationship
+                  example: "prefers"
+                object:
+                  type: string
+                  description: Object of the triple
+                  example: "email_channel"
+                weight:
+                  type: number
+                  minimum: 0
+                  maximum: 1
+                  default: 0.5
+                  description: Confidence weight of the relationship
+                  example: 0.8
+                source:
+                  type: string
+                  default: "api"
+                  description: Source of the knowledge
+                  example: "api"
+      responses:
+        '200':
+          description: Knowledge triple added successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  triple:
+                    type: object
+                    properties:
+                      subject:
+                        type: string
+                        example: "Enterprise"
+                      predicate:
+                        type: string
+                        example: "prefers"
+                      object:
+                        type: string
+                        example: "email_channel"
+                      weight:
+                        type: number
+                        example: 0.8
+                  timestamp:
+                    type: string
+                    format: date-time
+                    example: "2025-09-01T10:30:00.000Z"
+
+  /memory/knowledge-graph/{concept}:
+    get:
+      tags:
+        - Memory
+      summary: Query knowledge graph
+      description: Query the knowledge graph for related concepts
+      parameters:
+        - name: concept
+          in: path
+          required: true
+          schema:
+            type: string
+          description: Concept to query
+          example: "Enterprise"
+        - name: max_depth
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 5
+            default: 2
+          description: Maximum depth for graph traversal
+          example: 2
+      responses:
+        '200':
+          description: Knowledge graph query successful
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  concept:
+                    type: string
+                    example: "Enterprise"
+                  related_concepts:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        concept:
+                          type: string
+                          example: "email_channel"
+                        relationship:
+                          type: string
+                          example: "prefers"
+                        weight:
+                          type: number
+                          example: 0.8
+                    example:
+                      - concept: "email_channel"
+                        relationship: "prefers"
+                        weight: 0.8
+                      - concept: "Technology"
+                        relationship: "industry"
+                        weight: 0.9
+                  count:
+                    type: integer
+                    example: 2
+                  timestamp:
+                    type: string
+                    format: date-time
+                    example: "2025-09-01T10:30:00.000Z"
+
+  /analytics/system:
+    get:
+      tags:
+        - Analytics
+      summary: System analytics
+      description: Get comprehensive system analytics
+      responses:
+        '200':
+          description: System analytics retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  analytics:
+                    type: object
+                    properties:
+                      total_agents:
+                        type: object
+                        properties:
+                          lead_triage:
+                            type: integer
+                            example: 10
+                          engagement:
+                            type: integer
+                            example: 20
+                          optimizer:
+                            type: integer
+                            example: 7
+                      system_health:
+                        type: object
+                        properties:
+                          overall:
+                            type: string
+                            example: "healthy"
+                          memory_usage:
+                            type: number
+                            example: 0.65
+                          cpu_usage:
+                            type: number
+                            example: 0.45
+                      agent_performance:
+                        type: object
+                        properties:
+                          avg_response_time:
+                            type: number
+                            example: 125.5
+                          total_actions:
+                            type: integer
+                            example: 15420
+                          success_rate:
+                            type: number
+                            example: 0.95
+                  timestamp:
+                    type: string
+                    format: date-time
+                    example: "2025-09-01T10:30:00.000Z"
+
+  /agents/status:
+    get:
+      tags:
+        - Analytics
+      summary: Agent status
+      description: Get current agent status and distribution
+      responses:
+        '200':
+          description: Agent status retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  agents:
+                    type: object
+                    properties:
+                      lead_triage:
+                        type: integer
+                        example: 10
+                      engagement:
+                        type: integer
+                        example: 20
+                      optimizer:
+                        type: integer
+                        example: 7
+                  total:
+                    type: integer
+                    example: 37
+                  timestamp:
+                    type: string
+                    format: date-time
+                    example: "2025-09-01T10:30:00.000Z"
+
+  /mcp/jsonrpc:
+    post:
+      tags:
+        - MCP
+      summary: MCP JSON-RPC endpoint
+      description: Handle MCP JSON-RPC 2.0 requests
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - jsonrpc
+                - method
+                - params
+                - id
+              properties:
+                jsonrpc:
+                  type: string
+                  example: "2.0"
+                method:
+                  type: string
+                  description: MCP method to call
+                  example: "getLead"
+                params:
+                  type: object
+                  description: Method parameters
+                  example:
+                    lead_id: "LEAD-001"
+                id:
+                  type: string
+                  description: Request identifier
+                  example: "req-123"
+      responses:
+        '200':
+          description: MCP request processed successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  jsonrpc:
+                    type: string
+                    example: "2.0"
+                  result:
+                    type: object
+                    description: Method result
+                  id:
+                    type: string
+                    example: "req-123"
+        '400':
+          description: Invalid MCP request
+        '500':
+          description: MCP processing error
+
+components:
+  schemas:
+    Error:
+      type: object
+      properties:
+        detail:
+          type: string
+          description: Error message
+          example: "Error processing request"
+        timestamp:
+          type: string
+          format: date-time
+          example: "2025-09-01T10:30:00.000Z"
+
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: JWT token authentication (not enforced in demo mode)
+
+security:
+  - BearerAuth: []
